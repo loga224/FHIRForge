@@ -30,7 +30,7 @@ def identifier_system(message, authority):
     if universal or kind:
         if kind == "ISO" and re.fullmatch(r"[0-2](?:\.(?:0|[1-9][0-9]*))+", universal):
             arcs = universal.split(".")
-            if arcs[0] == "2" or int(arcs[1]) <= 39:
+            if arcs[0] == "2" or (len(arcs[1]) <= 2 and int(arcs[1]) <= 39):
                 return "urn:oid:" + universal
         if kind == "UUID":
             try:

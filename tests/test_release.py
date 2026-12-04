@@ -57,6 +57,10 @@ def test_global_and_missing_authorities(app):
         unsafe = field(local, "MSH", 4, "")
         rejected = send(client, unsafe)
         assert rejected["bundle"] is None and "MSH-4" in rejected["error"]
+        malformed = field(field(raw, "MSH", 10, "INVALID-OID"),
+                          "PID", 3, "SYN-1042^^^DEMO&1." + "9" * 5000 + "&ISO^MR")
+        rejected = send(client, malformed)
+        assert rejected["bundle"] is None and "PID-3.4" in rejected["error"]
 
 
 @pytest.mark.parametrize(("number","value","code"), [
