@@ -47,6 +47,8 @@ def universal_system(universal, kind, field):
                     return universal
                 if (kind == "URI" and uri.scheme in ("http", "https")
                         and uri.hostname and uri.username is None and not uri.netloc.endswith(":")):
+                    if uri.netloc.startswith("[") and not re.fullmatch(r"\[[^\]]+\](?::[0-9]+)?", uri.netloc):
+                        raise ValueError("Invalid bracketed host")
                     port = uri.port
                     host = uri.hostname.rstrip(".")
                     try:
@@ -66,9 +68,9 @@ def universal_system(universal, kind, field):
 
 def hd_parts(message, value, separator, field):
     components = [message.decode(part).strip() for part in value.split(separator)]
-    if len(components) > 3 or message.repeat in value or any(
-        any(ord(char) < 32 for char in part) for part in components
-    ):
+    if (len(components) > 3 or message.repeat in value
+            or (separator == message.component and message.subcomponent in value)
+            or any(ord(char) < 32 for part in components for char in part)):
         raise MessageError(f"{field} has ambiguous HD components")
     namespace, universal, kind = (components + ["", "", ""])[:3]
     system = universal_system(universal, kind, field) if universal or kind else None

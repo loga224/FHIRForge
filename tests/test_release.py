@@ -60,6 +60,7 @@ def test_untrusted_authorities_keep_distinct_put_targets(app, authority, monkeyp
 
 
 @pytest.mark.parametrize("authority", ["MRN&relative/path&URI", "MRN&http://bad:abc/mrn&URI",
+                                       "MRN&http://[::1]extra/mrn&URI",
                                        "MRN&1.40.2&ISO", "MRN&wrong&UUID", "MRN&&ISO"])
 def test_invalid_authorities_reject(app, authority):
     with TestClient(app) as client:
@@ -82,7 +83,7 @@ def test_explicit_trust_uses_normalized_system(app, authority, system, monkeypat
 
 
 @pytest.mark.parametrize(("number", "sender"), [(3, ""), (4, ""), (3, "EHR~OTHER"),
-                                               (4, "SITE^1.2.3"), (4, "SITE^1.2.3^ISO^EXTRA")])
+                                               (4, "SITE^1.2.3"), (4, "SITE^1.2.3^ISO^EXTRA"), (4, "SITE&SECTION")])
 def test_unsafe_sender_is_rejected(app, number, sender, monkeypatch):
     monkeypatch.delenv("FORGE_TRUSTED_PATIENT_SYSTEMS", raising=False)
     raw = field(sample(), "PID", 3, "LOCAL-123^^^MRN^MR")
