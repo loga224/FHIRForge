@@ -10,3 +10,4 @@
 
 - Final audit completed for the local portfolio scope. Added transaction delivery, corrected ACK and patient identity handling, hardened destination resolution, and added real-socket regression coverage. See AUDIT_REPORT.md.
 - Release candidate fixes cover the four independently reproduced defects. Added durable pending delivery recovery, exact numeric exports, and checked-in browser and validator reproduction tools. See DEFECT_RESOLUTION_REPORT.md and TEST_REPORT.md.
+- Final publication blocker fixes add explicit Patient authority trust and a row-scoped browser smoke locator. The baseline localhost collision was reproduced before implementation changes.

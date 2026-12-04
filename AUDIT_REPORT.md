@@ -1,5 +1,11 @@
 # FHIRForge final technical audit
 
+## Final authority and browser follow-up
+
+The prior release verification reproduced a residual collision for a localhost assigning authority. The corrected candidate defaults accepted authorities to sender-local systems and permits shared identity only for explicitly trusted, eligible systems. Direct HTTP probes exercised 13 authority pairs and verified distinct transaction targets, trusted OID behavior, restart consistency, correlated ACKs, numeric fidelity and order integrity. The dependency and browser checks ran on a separate checkout.
+
+Validator CLI 7.0.9 checked five collections generated through the HTTP ingestion handler and an ORU transaction derived from the stored Bundle. It reported zero base R4 errors and 27 warnings. [Defect resolution](DEFECT_RESOLUTION_REPORT.md) · [Test evidence](TEST_REPORT.md)
+
 ## Release candidate follow-up
 
 **Verdict · RELEASE CANDIDATE READY** for the documented local, synthetic-data profile.

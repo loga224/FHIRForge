@@ -1,5 +1,19 @@
 # Performance report
 
+## Final authority correction
+
+The isolated development run at application-code revision `bec0dbb` transformed 1,600 synthetic messages on the 7,877 MiB Windows workstation. Startup took 15.02 seconds and the peak observed working set was 1,132.36 MiB. Routing was disabled.
+
+| Batch | Throughput | p95 latency | Peak sampled working set |
+| ---: | ---: | ---: | ---: |
+| 100 | 18.81/s | 66.70 ms | 1,132.30 MiB |
+| 500 | 18.83/s | 64.75 ms | 1,132.36 MiB |
+| 1,000 | 18.68/s | 63.77 ms | 957.73 MiB |
+
+The previous independent run measured 13.49 seconds to readiness, 1,131.64 MiB peak working set, and 17.36 messages/s at 87.63 ms p95 in the 1,000-message batch. The runs had similar peak memory. Throughput and tail latency vary by run. The harness measures sequential loopback intake, transformation and persistence. It provides no routed-delivery or concurrent-load capacity estimate.
+
+Run [the benchmark procedure](docs/QA.md) from the exact reviewed commit for independent results.
+
 ## Release candidate comparison
 
 The release candidate harness processed all **1,600** messages on the Windows workstation with 7,877 MiB usable RAM. Startup was **15.34 s** and idle working set was **949.00 MiB**.

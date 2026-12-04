@@ -1,5 +1,11 @@
 # Security review
 
+## Final identity trust policy
+
+The trust list defaults to empty. The router's destination allowlist and the mapper's Patient trust list configure separate operations. The mapper performs no DNS or network lookup. It canonicalizes supported authority syntax, requires exact opt-in for global identity, and excludes IP literals, single-label hosts and known local-use suffixes from HTTP(S) global trust. Structured local keys include application, facility and authority. Malformed authorities and unusable sender HDs are rejected.
+
+Sender identity remains unauthenticated. Operators must verify a shared namespace before enabling it and account for historic Bundle IDs before destination replay. [Patient authority policy](docs/MAPPINGS.md#patient-assigning-authority)
+
 ## Release candidate changes
 
 - Local Patient identifier systems include sender application and facility. Unscopable identities and malformed universal assigning authorities are rejected before any route is attempted. Existing Bundles require operator review before replay into a shared transaction destination.

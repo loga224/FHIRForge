@@ -1,5 +1,16 @@
 # Release candidate defect resolution
 
+## Final publication blockers
+
+| Defect | Baseline evidence | Correction |
+| --- | --- | --- |
+| Patient authority trust | The regression reproduced identical Patient UUIDs for two facilities that supplied LOCAL-123 and the same localhost URI. The baseline run failed on that case after the namespace-only control passed. | Validate authority and sender HD components. Treat an accepted authority as source-local unless its canonical system is explicitly trusted and eligible for sharing. Scope using structured application, facility and authority values. Reject invalid syntax and unusable sender identity. |
+| Browser smoke locator | The previous independent run encountered multiple Inspect bundle buttons before the resource filter had settled. | Locate the row containing the Observation type cell and inspect the Bundle through that row. The checked-in smoke script completed without locator overrides. |
+
+The backup is `%TEMP%\FHIRForge-final-fix-7d506676\baseline.tar` with SHA-256 `7C1ECD6C1FE8AC7CFF730EE745FAF8487651950FBAE2075074C57F7FE550BE70`. The local baseline test output is in `red.log` beside it. Identity tests cover loopback aliases, both IP families, private and link-local hosts, local-use names, untrusted qualified authorities, matching trusted systems, malformed identifiers, structured keys, restarts and distinct PUT targets.
+
+Existing stored Bundles retain their IDs. Changing the trust list or upgrading to the sender-scoped policy can change newly generated targets. Use a fresh synthetic destination or reconcile historic targets before replaying them. [Trust configuration and namespace rules](docs/MAPPINGS.md#patient-assigning-authority)
+
 The pre-change Git-visible source archive is `%TEMP%\FHIRForge-rc-b82b584d\baseline.tar`. Its SHA-256 is `01F3D52973675AFF171C578D066D22BBAAEB4DA3DF46E8C1CD78A6C1F1A05EF1`. The original regression run recorded 22 failures and 16 passes on the baseline. The initial corrected run passed 74 tests. The final suite and clean-checkout run are recorded in [TEST_REPORT.md](TEST_REPORT.md).
 
 | Defect | Root cause and reproduced baseline result | Correction and regression evidence | Remaining boundary and affected files |

@@ -1,5 +1,16 @@
 # Release checklist
 
+## Final authority and browser gates
+
+- [x] Archive the baseline and reproduce the localhost collision.
+- [x] Default unknown authorities to isolated sender scope and require explicit global trust.
+- [x] Check cross-source PUT targets, malformed inputs, and sender identity normalization.
+- [x] Execute the unmodified checked-in browser smoke test.
+- [x] Rerun official base R4 validation on application-generated Bundles.
+- [x] Run the complete 106-case regression suite on the hardened code.
+- [x] Compare an isolated 1,600-message development benchmark with the previous independent run.
+- [ ] Obtain explicit owner approval before pushing to GitHub.
+
 ## Release candidate gates
 
 - [x] Capture a pre-change source archive and run the baseline defect regressions.

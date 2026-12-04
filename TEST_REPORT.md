@@ -1,5 +1,15 @@
 # Test report
 
+## Final authority and browser checks
+
+- The complete development suite passed **106 tests** at application-code revision `bec0dbb`, including the original 77 cases. A fresh checkout also completed the Windows setup and production build during this corrective cycle.
+
+- The baseline localhost cross-facility test reproduced the shared Patient resource ID. The corrected case checks both the logical ID and the transaction PUT target.
+- Independent HTTP probes checked 13 default-local authority pairs, explicit trust, malformed authorities, sender ambiguity, restart normalization, the original ACK repros, exact numeric tokens, and complete ORM order groups.
+- The checked-in Chrome harness passed without overrides at 1280, 820 and 390 px across all 12 views. It opened the Observation row, copied its Bundle and verified the downloaded 13.400 value.
+- Official HL7 Validator CLI 7.0.9 checked six synthetic Bundles exported through application execution. It reported zero base R4 errors, 23 narrative recommendations, two performer recommendations on the observer-free fixture and two UCUM checks unavailable in offline terminology mode.
+- pip check found no dependency inconsistencies. pip-audit and npm audit reported no known vulnerabilities.
+
 ## Release candidate
 
 - Baseline defect regression run recorded 22 failures and 16 passing cases before implementation changes.
