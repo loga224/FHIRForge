@@ -1,8 +1,20 @@
 # FHIRForge
 
-**Transforming Healthcare Messages into Interoperable Data.**
+**A local, synthetic-data healthcare interoperability portfolio MVP.**
 
-FHIRForge is a local healthcare integration engine for demonstrating how an HL7 v2 feed becomes structured FHIR R4 data. It receives ER7 messages over HTTP and MLLP, records processing outcomes in SQLite, and exposes the source payload, ACK, parsed fields, Bundle, and delivery history in a React console.
+Admission, order, and lab systems often send HL7 v2 messages, while downstream applications expect FHIR resources. An interface operator needs to trace a result from the original message to its acknowledgement, transformed resource, and delivery outcome.
+
+FHIRForge receives HL7 v2 over HTTP, file upload, and MLLP, transforms supported messages into FHIR R4 Bundles, and records processing and delivery outcomes in SQLite. Its React console exposes the source payload, ACK, parsed fields, Bundle, and delivery history across 12 responsive views.
+
+![FHIRForge overview showing synthetic traffic, processing metrics, and recent messages](docs/screenshots/01-overview.png)
+
+## Key features
+
+- Original-mode HL7 acknowledgements, duplicate detection, and a persistent processing ledger.
+- FHIR R4 collection export and optional transaction routing with per-entry response checks.
+- Source-scoped patient identifiers, explicit global authority trust, and decimal-safe observation serialization.
+- Delivery retries, restart recovery for pending jobs, manual retry for ambiguous interrupted sends, and a localhost demonstration receiver.
+- Synthetic message generation, parsed HL7 inspection, FHIR JSON download, and a light and dark monitoring console.
 
 ## Supported workflows
 
@@ -73,6 +85,8 @@ Patient identifiers are source-local by default. Cross-source matching requires 
 
 ## Demonstration and API
 
+Start the app, enable **Local demonstration** in **Routing and Destinations**, then generate and submit a synthetic ORU from **HL7 Message Sender**. Open the message to inspect its ACK, parsed OBX, and FHIR Observation. Replay the same payload to observe duplicate handling, or enable the synthetic HTTP 503 endpoint to see retry and failure handling.
+
 - [Guided demo](docs/DEMO.md)
 - [API reference](docs/API.md)
 - [Postman collection](docs/FHIRForge.postman_collection.json)
@@ -82,6 +96,30 @@ Patient identifiers are source-local by default. Cross-source matching requires 
 - [Release candidate defect resolution](DEFECT_RESOLUTION_REPORT.md)
 - [Reproduce browser, validator, and performance checks](docs/QA.md)
 - [Changelog](CHANGELOG.md)
-- [MIT license](LICENSE)
 
-Use synthetic data exclusively. Run the single-process engine on loopback. External delivery is off by default. Review the [security and operational limits](docs/LIMITATIONS.md) before changing configuration.
+## Console screenshots
+
+All captures came from the running app using synthetic fixtures and a temporary SQLite ledger.
+
+![FHIR transformation workbench showing the collection Bundle for an MLLP observation](docs/screenshots/05-fhir-transformation-workbench.png)
+
+| Workflow | Screenshots |
+| --- | --- |
+| Intake and monitoring | [Overview](docs/screenshots/01-overview.png) · [HL7 sender](docs/screenshots/02-hl7-message-sender.png) · [Message explorer](docs/screenshots/03-message-explorer.png) |
+| Parsing and transformation | [HL7 parser](docs/screenshots/04-hl7-parser.png) · [FHIR workbench](docs/screenshots/05-fhir-transformation-workbench.png) · [FHIR resource explorer](docs/screenshots/06-fhir-resource-explorer.png) |
+| Routing and validation | [Routing and destinations](docs/screenshots/07-routing-and-destinations.png) · [Validation centre](docs/screenshots/08-validation-centre.png) · [Failed message queue](docs/screenshots/09-failed-message-queue.png) |
+| Layouts | [Dark theme](docs/screenshots/10-dark-theme.png) · [Mobile](docs/screenshots/11-mobile-responsive.png) |
+
+## Verification and benchmark
+
+The approved application revision passed **106 automated tests** and the production frontend build. HL7 Validator CLI 7.0.9 reported **zero base FHIR R4 errors across six representative Bundles** and **27 warnings**. The warnings cover 23 narrative recommendations, two performer recommendations for a fixture without a source observer, and two UCUM checks unavailable with terminology services disabled. [Test report](TEST_REPORT.md) · [Reproduction commands](docs/QA.md)
+
+The isolated Windows benchmark transformed **1,600 synthetic messages** over local HTTP. The 1,000-message batch reached **18.44 messages/s** at **64.79 ms p95 HTTP latency**. It measured sequential intake, transformation, and SQLite persistence with routing disabled. [Performance report](PERFORMANCE_REPORT.md)
+
+## Security and scope
+
+Use synthetic data exclusively. The single-process engine binds to loopback by default, and external delivery is off unless explicitly configured. The ledger stores source payloads locally and sender identity is unauthenticated. Verification covers base R4 and transaction delivery to a controlled HTTP fixture. Terminology conformance, implementation-guide conformance, and full receiving-server interoperability remain outside scope. [Security review](SECURITY_REVIEW.md) · [Known limitations](docs/LIMITATIONS.md)
+
+## License
+
+[MIT](LICENSE)
