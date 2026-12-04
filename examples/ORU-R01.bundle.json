@@ -1,0 +1,136 @@
+{
+  "id": "ee3a59e9-eeb2-4da6-815c-7cf9f2a0ea1b",
+  "type": "collection",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:ad4480be-1b95-566f-bda2-50f62d171ff6",
+      "resource": {
+        "id": "ad4480be-1b95-566f-bda2-50f62d171ff6",
+        "identifier": [
+          {
+            "system": "urn:oid:1.2.3.4.5",
+            "value": "SYN-1042"
+          }
+        ],
+        "name": [
+          {
+            "family": "Rao",
+            "given": [
+              "Anaya"
+            ]
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1992-08-17",
+        "resourceType": "Patient"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:34677af9-01fa-436f-be28-b32467e92614",
+      "resource": {
+        "id": "34677af9-01fa-436f-be28-b32467e92614",
+        "identifier": [
+          {
+            "value": "DEMO42"
+          }
+        ],
+        "name": [
+          {
+            "family": "Sen",
+            "given": [
+              "Ira"
+            ]
+          }
+        ],
+        "resourceType": "Practitioner"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:5eb28b5c-5cc9-4d11-9066-d2c77f928f14",
+      "resource": {
+        "id": "5eb28b5c-5cc9-4d11-9066-d2c77f928f14",
+        "identifier": [
+          {
+            "value": "VIS-271"
+          }
+        ],
+        "status": "unknown",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB"
+        },
+        "subject": {
+          "reference": "urn:uuid:ad4480be-1b95-566f-bda2-50f62d171ff6"
+        },
+        "participant": [
+          {
+            "individual": {
+              "reference": "urn:uuid:34677af9-01fa-436f-be28-b32467e92614"
+            }
+          }
+        ],
+        "resourceType": "Encounter"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:65943b20-2386-427d-8509-9ad1bf9b3491",
+      "resource": {
+        "id": "65943b20-2386-427d-8509-9ad1bf9b3491",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "718-7",
+              "display": "Hemoglobin"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:ad4480be-1b95-566f-bda2-50f62d171ff6"
+        },
+        "encounter": {
+          "reference": "urn:uuid:5eb28b5c-5cc9-4d11-9066-d2c77f928f14"
+        },
+        "effectiveDateTime": "2026-12-04T09:30:00+05:30",
+        "valueQuantity": {
+          "value": 13.4,
+          "unit": "grams per deciliter",
+          "system": "http://unitsofmeasure.org",
+          "code": "g/dL"
+        },
+        "resourceType": "Observation"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:959f2e9a-0f70-4348-8bd1-ae6dadd034ea",
+      "resource": {
+        "id": "959f2e9a-0f70-4348-8bd1-ae6dadd034ea",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "58410-2",
+              "display": "Complete blood count panel"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:ad4480be-1b95-566f-bda2-50f62d171ff6"
+        },
+        "encounter": {
+          "reference": "urn:uuid:5eb28b5c-5cc9-4d11-9066-d2c77f928f14"
+        },
+        "effectiveDateTime": "2026-12-04T09:30:00+05:30",
+        "result": [
+          {
+            "reference": "urn:uuid:65943b20-2386-427d-8509-9ad1bf9b3491"
+          }
+        ],
+        "resourceType": "DiagnosticReport"
+      }
+    }
+  ],
+  "resourceType": "Bundle"
+}

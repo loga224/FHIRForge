@@ -1,0 +1,107 @@
+{
+  "info": {
+    "name": "FHIRForge",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "messageId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Enable local destination",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/destinations/1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"enabled\":true}"
+        }
+      }
+    },
+    {
+      "name": "Submit synthetic admission",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.variables.set('controlId', pm.variables.replaceIn('{{$guid}}').slice(0, 20));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const result = pm.response.json();",
+              "pm.collectionVariables.set('messageId', result.id);",
+              "pm.test('Transformed', () => pm.expect(result.status).to.eql('transformed'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/messages",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "MSH|^~\\&|POSTMAN|DEMO|FHIRFORGE|LOCAL|20261204100000+0530||ADT^A01|{{controlId}}|T|2.5.1\rEVN|A01|20261204100000+0530\rPID|1||SYN-202||Shah^Leena||19960127|F\rPV1|1|I\r"
+        }
+      }
+    },
+    {
+      "name": "List messages",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/messages"
+      }
+    },
+    {
+      "name": "Inspect message",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/messages/{{messageId}}"
+      }
+    },
+    {
+      "name": "Retry delivery",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/messages/{{messageId}}/retry"
+      }
+    },
+    {
+      "name": "Overview",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/stats"
+      }
+    },
+    {
+      "name": "Local receipts",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/demo"
+      }
+    }
+  ]
+}
