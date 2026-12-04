@@ -1,7 +1,9 @@
 """Map supported clinical content into an independently validated R4 Bundle."""
 import json
+import os
 import re
 from decimal import Decimal
+from ipaddress import ip_address
 from urllib.parse import quote, urlsplit
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 from warnings import catch_warnings, filterwarnings
@@ -22,34 +24,84 @@ REPORT_STATUS = {"F": "final", "P": "preliminary", "C": "corrected",
                  "X": "cancelled", "A": "partial", "R": "preliminary", "I": "registered"}
 
 
-def identifier_system(message, authority):
-    components = [message.decode(part).strip() for part in authority.split(message.subcomponent)]
-    if len(components) > 3:
-        raise MessageError("PID-3.4 assigning authority has too many components")
-    namespace, universal, kind = (components + ["", "", ""])[:3]
-    if universal or kind:
+def universal_system(universal, kind, field):
+    if universal and kind:
         if kind == "ISO" and re.fullmatch(r"[0-2](?:\.(?:0|[1-9][0-9]*))+", universal):
             arcs = universal.split(".")
             if arcs[0] == "2" or (len(arcs[1]) <= 2 and int(arcs[1]) <= 39):
                 return "urn:oid:" + universal
-        if kind == "UUID":
+        if kind == "UUID" and re.fullmatch(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", universal):
             try:
                 return "urn:uuid:" + str(UUID(universal))
             except ValueError:
                 pass
-        if kind in ("URI", "URN") and universal and not any(char.isspace() for char in universal):
+        if kind in ("URI", "URN") and not re.search(r"[\x00-\x20\x7f\\<>\"]|%(?![0-9A-Fa-f]{2})", universal):
             try:
                 uri = urlsplit(universal)
-                if ((uri.scheme in ("http", "https") and uri.hostname and uri.username is None)
-                        or (uri.scheme == "urn" and ":" in uri.path and all(uri.path.split(":", 1)))):
+                if uri.scheme == "urn" and not uri.netloc and re.fullmatch(
+                    r"[a-zA-Z0-9][a-zA-Z0-9-]{0,31}:.+", uri.path
+                ):
+                    namespace, value = uri.path.split(":", 1)
+                    if namespace.lower() in ("oid", "uuid"):
+                        return universal_system(value, {"oid": "ISO", "uuid": "UUID"}[namespace.lower()], field)
                     return universal
+                if (kind == "URI" and uri.scheme in ("http", "https")
+                        and uri.hostname and uri.username is None and not uri.netloc.endswith(":")):
+                    port = uri.port
+                    host = uri.hostname.rstrip(".")
+                    try:
+                        address = ip_address(host)
+                    except ValueError:
+                        if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*", host):
+                            raise ValueError("Invalid DNS name")
+                    else:
+                        host = f"[{address.compressed}]" if address.version == 6 else str(address)
+                    default_port = 443 if uri.scheme == "https" else 80
+                    netloc = host + (f":{port}" if port is not None and port != default_port else "")
+                    return uri._replace(netloc=netloc).geturl()
             except ValueError:
                 pass
-        raise MessageError("PID-3.4 has an invalid or unsupported universal assigning authority")
-    for label, value in (("MSH-3", message.source), ("MSH-4", message.facility)):
-        if not any(part.strip() for part in message.parts(value)):
-            raise MessageError(f"{label} is required to scope a local PID-3 identifier")
-    authority_key = json.dumps([message.parts(message.source), message.parts(message.facility), namespace],
+    raise MessageError(f"{field} has an invalid or unsupported universal assigning authority")
+
+
+def hd_parts(message, value, separator, field):
+    components = [message.decode(part).strip() for part in value.split(separator)]
+    if len(components) > 3 or message.repeat in value or any(
+        any(ord(char) < 32 for char in part) for part in components
+    ):
+        raise MessageError(f"{field} has ambiguous HD components")
+    namespace, universal, kind = (components + ["", "", ""])[:3]
+    system = universal_system(universal, kind, field) if universal or kind else None
+    return namespace, system
+
+
+def eligible_global_system(system):
+    if system.startswith(("urn:oid:", "urn:uuid:")):
+        return True
+    uri = urlsplit(system)
+    host = uri.hostname or ""
+    labels = host.split(".")
+    # Trust only named HTTP(S) authorities with a DNS-style public suffix.
+    # This is a syntax filter. The explicit allowlist is the trust decision.
+    return (uri.scheme in ("http", "https") and len(labels) > 1
+            and labels[-1].isalpha()
+            and labels[-1] not in {"localhost", "local", "localdomain", "internal", "lan",
+                                   "test", "example", "invalid", "onion", "arpa"}
+            and not uri.query and not uri.fragment)
+
+
+def identifier_system(message, authority):
+    namespace, system = hd_parts(message, authority, message.subcomponent, "PID-3.4")
+    trusted = {value.strip() for value in os.getenv("FORGE_TRUSTED_PATIENT_SYSTEMS", "").split(",")}
+    if system and system in trusted and eligible_global_system(system):
+        return system
+    senders = []
+    for field, value in (("MSH-3", message.source), ("MSH-4", message.facility)):
+        sender = hd_parts(message, value, message.component, field)
+        if not any(sender):
+            raise MessageError(f"{field} is required to scope a local PID-3 identifier")
+        senders.append(sender)
+    authority_key = json.dumps([senders, namespace, system],
                                separators=(",", ":"))
     suffix = ":" + quote(namespace, safe="") if namespace else ""
     return "urn:fhirforge:hl7v2:authority:" + str(uuid5(NAMESPACE_URL, authority_key)) + suffix

@@ -40,7 +40,71 @@ def test_local_identity_collision_and_restart(app):
             assert patient(send(client, related))["id"] == first["id"]
 
 
-def test_global_and_missing_authorities(app):
+@pytest.mark.parametrize("authority", [
+    "MRN", "MRN&http://localhost/mrn&URI", "MRN&http://A.LOCALHOST./mrn&URI",
+    "MRN&http://127.0.0.1/mrn&URI", "MRN&http://[::1]/mrn&URI",
+    "MRN&http://10.1.2.3/mrn&URI", "MRN&http://169.254.1.2/mrn&URI",
+    "MRN&http://[fe80::1]/mrn&URI", "MRN&http://ehr/mrn&URI",
+    "MRN&http://ehr.local/mrn&URI", "MRN&https://example.org/mrn&URI",
+    "MRN&1.2.3.4.5&ISO", "MRN&4cb7c300-6680-4327-be88-c183dd00d701&UUID", "",
+])
+def test_untrusted_authorities_keep_distinct_put_targets(app, authority, monkeypatch):
+    from forge.transform import transaction_bundle
+    monkeypatch.setenv("FORGE_TRUSTED_PATIENT_SYSTEMS", "http://localhost/mrn,http://127.0.0.1/mrn")
+    raw = field(sample(), "PID", 3, f"LOCAL-123^^^{authority}^MR")
+    with TestClient(app) as client:
+        first = send(client, raw)["bundle"]
+        second = send(client, field(raw, "MSH", 4, "OTHER-FACILITY"))["bundle"]
+        assert first["entry"][0]["resource"]["id"] != second["entry"][0]["resource"]["id"]
+        assert transaction_bundle(first)["entry"][0]["request"] != transaction_bundle(second)["entry"][0]["request"]
+
+
+@pytest.mark.parametrize("authority", ["MRN&relative/path&URI", "MRN&http://bad:abc/mrn&URI",
+                                       "MRN&1.40.2&ISO", "MRN&wrong&UUID", "MRN&&ISO"])
+def test_invalid_authorities_reject(app, authority):
+    with TestClient(app) as client:
+        result = send(client, field(sample(), "PID", 3, f"LOCAL-123^^^{authority}^MR"))
+        assert result["bundle"] is None and "PID-3.4" in result["error"]
+
+
+@pytest.mark.parametrize(("authority", "system"), [
+    ("MRN&HTTPS://Example.ORG.:443/mrn&URI", "https://example.org/mrn"),
+    ("MRN&4CB7C300-6680-4327-BE88-C183DD00D701&UUID", "urn:uuid:4cb7c300-6680-4327-be88-c183dd00d701"),
+])
+def test_explicit_trust_uses_normalized_system(app, authority, system, monkeypatch):
+    monkeypatch.setenv("FORGE_TRUSTED_PATIENT_SYSTEMS", system)
+    raw = field(sample(), "PID", 3, f"LOCAL-123^^^{authority}^MR")
+    with TestClient(app) as client:
+        first = patient(send(client, raw))
+        second = patient(send(client, field(raw, "MSH", 4, "OTHER-FACILITY")))
+        assert first["id"] == second["id"]
+        assert first["identifier"][0]["system"] == system
+
+
+@pytest.mark.parametrize(("number", "sender"), [(3, ""), (4, ""), (3, "EHR~OTHER"),
+                                               (4, "SITE^1.2.3"), (4, "SITE^1.2.3^ISO^EXTRA")])
+def test_unsafe_sender_is_rejected(app, number, sender, monkeypatch):
+    monkeypatch.delenv("FORGE_TRUSTED_PATIENT_SYSTEMS", raising=False)
+    raw = field(sample(), "PID", 3, "LOCAL-123^^^MRN^MR")
+    with TestClient(app) as client:
+        result = send(client, field(raw, "MSH", number, sender))
+        assert result["bundle"] is None and f"MSH-{number}" in result["error"]
+
+
+def test_structured_scope_and_uri_normalization(app, monkeypatch):
+    monkeypatch.delenv("FORGE_TRUSTED_PATIENT_SYSTEMS", raising=False)
+    source = field(sample(), "PID", 3, "LOCAL-123^^^MRN&HTTP://LOCALHOST.:80/mrn&URI^MR")
+    with TestClient(app) as client:
+        first = field(field(source, "MSH", 3, "AB"), "MSH", 4, "C")
+        other = field(field(source, "MSH", 3, "A"), "MSH", 4, "BC")
+        normalized = first.replace("HTTP://LOCALHOST.:80/mrn", "http://localhost/mrn")
+        normalized = field(field(normalized, "MSH", 4, "C^^"), "MSH", 10, "NORMALIZED")
+        assert patient(send(client, first))["id"] == patient(send(client, normalized))["id"]
+        assert patient(send(client, other))["id"] != patient(send(client, field(first, "MSH", 10, "SAME-SENDER")))["id"]
+
+
+def test_global_and_missing_authorities(app, monkeypatch):
+    monkeypatch.setenv("FORGE_TRUSTED_PATIENT_SYSTEMS", "urn:oid:1.2.3.4.5")
     raw = sample()
     with TestClient(app) as client:
         original = patient(send(client, raw))

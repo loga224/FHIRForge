@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Defaulted untrusted Patient assigning authorities to sender scope and added exact opt-in trust for eligible global systems.
+- Scoped the browser smoke test to the intended Observation result.
+
 - Scoped local Patient identity to the sending application and facility.
 - Enforced the supported original-mode MSH and ACK profile and validated every ORM order group.
 - Preserved supported OBX numeric values and decimal scale across storage, routing and export.

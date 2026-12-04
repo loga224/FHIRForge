@@ -66,7 +66,11 @@ with TemporaryDirectory() as temp:
             page.get_by_label("Filter resource types").fill("Observation")
             expect(page.get_by_role("cell", name="Observation", exact=True)).to_be_visible()
             page.context.grant_permissions(["clipboard-read", "clipboard-write"])
-            page.get_by_role("button", name="Inspect bundle").click()
+            observation_row = page.get_by_role("row").filter(
+                has=page.get_by_role("cell", name="Observation", exact=True)
+            )
+            expect(observation_row).to_have_count(1)
+            observation_row.get_by_role("button", name="Inspect bundle", exact=True).click()
             page.get_by_role("button", name="Copy", exact=True).click()
             expect(page.get_by_role("button", name="Copied", exact=True)).to_be_visible()
             assert "DiagnosticReport" in page.evaluate("navigator.clipboard.readText()")

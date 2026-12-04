@@ -69,6 +69,8 @@ The dashboard derives its counts from SQLite. Transformed and delivered are sepa
 
 Destinations use collection delivery by default. Transaction delivery is tested with a controlled HTTP fixture. It requires a FHIR base URL that supports transaction and update-as-create using client-assigned IDs. PUT replaces full resources. The engine checks the response Bundle type, entry count, and each entry status, and preserves collection export. [API reference](docs/API.md)
 
+Patient identifiers are source-local by default. Cross-source matching requires an exact, explicitly trusted assigning authority in `FORGE_TRUSTED_PATIENT_SYSTEMS`. Historic Bundles retain their original IDs. [Identity policy and migration](docs/MAPPINGS.md#patient-assigning-authority)
+
 ## Demonstration and API
 
 - [Guided demo](docs/DEMO.md)
