@@ -1,5 +1,12 @@
 # Security review
 
+## Release candidate changes
+
+- Local Patient identifier systems include sender application and facility. Unscopable identities and malformed universal assigning authorities are rejected before any route is attempted. Existing Bundles require operator review before replay into a shared transaction destination.
+- Unsupported acknowledgment modes receive an explicit responder rejection. Numeric fields remain JSON numbers and are checked before persistence. The browser displays server-provided JSON as text.
+- Opt-in transaction configuration describes the receiving-server requirements and the effect of PUT. Startup recovery sends only queued jobs for destinations that remain enabled. Interrupted in-flight attempts are flagged for manual review.
+- The release-stage source list includes documentation, the license, the npm lockfile, and synthetic fixtures. The targeted staged secret scan found no matches for the searched key formats. Local runtime artifacts are excluded.
+
 ## Scope and findings
 
 | Severity | Finding | Resolution or residual exposure |

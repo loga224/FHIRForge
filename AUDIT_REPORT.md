@@ -1,5 +1,15 @@
 # FHIRForge final technical audit
 
+## Release candidate follow-up
+
+**Verdict · RELEASE CANDIDATE READY** for the documented local, synthetic-data profile.
+
+The initial independent review reproduced four release blockers. The release candidate adds sender-scoped local Patient identity, original-mode header rejection, decimal-safe serialization with explicit precision limits, and complete validation of supported ORM order pairs. It stages outbound jobs in the intake transaction and resumes unattempted, enabled jobs after restart. In-flight interruptions require operator review.
+
+The clean checkout passed 77 tests and the Windows setup and production build. The current base R4 validator rerun reports zero errors for the six representative Bundles. Full FHIR server interoperability, clinical correction reconciliation, terminology validation, and implementation-guide conformance remain outside the verified release scope. [Defect resolution](DEFECT_RESOLUTION_REPORT.md) · [Current test evidence](TEST_REPORT.md)
+
+## Historical audit
+
 **Verdict: CONDITIONAL PASS** for the local synthetic-data portfolio release.
 
 The engine passed the supported HL7 workflows through its real HTTP and TCP interfaces, and the local delivery lifecycle behaved as documented. The independent HL7 validator found zero base R4 errors across six generated Bundles. Transaction compatibility with a full independent FHIR server, terminology validation, and implementation-guide conformance remain open. Docker and Maven were unavailable on the audit workstation. The transaction wire test used an isolated loopback HTTP fixture.

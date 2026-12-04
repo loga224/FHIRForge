@@ -1,5 +1,15 @@
 # Test report
 
+## Release candidate
+
+- Baseline defect regression run recorded 22 failures and 16 passing cases before implementation changes.
+- The first corrected full run passed 74 tests. The final clean checkout passed **77 tests**, including an oversized malformed OID, persistence, wire-scale checks, performer mapping, and startup recovery. The final application-code revision tested in the checkout was `1ee7144`. The fresh setup script installed the pinned direct dependencies, performed npm clean install, and built the production frontend.
+- The checked-in Chrome smoke script passed all 12 views at 1280, 820 and 390 px. It submitted a synthetic result of 13.400 and checked that the downloaded Bundle retained its decimal scale.
+- TypeScript and Vite completed. npm audit reported zero vulnerabilities. pip-audit reported no known vulnerabilities for the runtime and pinned QA dependency files.
+- Official HL7 Validator CLI 7.0.9 reran on six freshly exported synthetic Bundles and returned zero errors and 27 warnings. These comprised 23 missing narratives, two missing performers, and two UCUM checks unavailable with terminology disabled. [Reproduction commands](docs/QA.md)
+
+## Historical audit checks
+
 **Audit date** 2026-12-04
 
 | Check | Result | Evidence |

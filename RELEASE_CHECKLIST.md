@@ -1,5 +1,16 @@
 # Release checklist
 
+## Release candidate gates
+
+- [x] Capture a pre-change source archive and run the baseline defect regressions.
+- [x] Fix local identity collisions, header and ACK handling, numeric fidelity, and incomplete order groups.
+- [x] Run independent base R4 validation on the six freshly generated Bundles.
+- [x] Inspect the full staged file list, synthetic fixtures, license and lockfile. Exclude local ledgers, generated build output and virtual environments.
+- [x] Verify fresh dependency setup, frontend build, and 77 passing tests in a separate clean checkout.
+- [x] Verify all 12 views at three viewport widths, including decimal-scale preservation in the download.
+- [x] Run the 1,600-message benchmark and record the comparison with previous runs.
+- [ ] Obtain explicit owner approval for any GitHub push.
+
 ## Local portfolio release
 
 - [x] Preserve a pre-change source archive outside Git.

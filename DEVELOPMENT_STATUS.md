@@ -9,3 +9,4 @@
 - Phase 7 — Added README and Mermaid architecture, setup and launch scripts, API and mapping guides, synthetic examples, Postman collection, MIT license, changelog and limitations. Prepared the local Git workspace for publication.
 
 - Final audit completed for the local portfolio scope. Added transaction delivery, corrected ACK and patient identity handling, hardened destination resolution, and added real-socket regression coverage. See AUDIT_REPORT.md.
+- Release candidate fixes cover the four independently reproduced defects. Added durable pending delivery recovery, exact numeric exports, and checked-in browser and validator reproduction tools. See DEFECT_RESOLUTION_REPORT.md and TEST_REPORT.md.

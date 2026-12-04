@@ -1,5 +1,21 @@
 # Performance report
 
+## Release candidate comparison
+
+The release candidate harness processed all **1,600** messages on the Windows workstation with 7,877 MiB usable RAM. Startup was **15.34 s** and idle working set was **949.00 MiB**.
+
+| Batch | Throughput | p95 latency | Peak working set | CPU on one logical core |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 18.04/s | 64.55 ms | 952.52 MiB | 91.90% |
+| 500 | 19.06/s | 70.46 ms | 880.17 MiB | 90.79% |
+| 1,000 | 13.50/s | 113.05 ms | 744.45 MiB | 84.50% |
+
+The intermediate candidate recorded 16.90 messages/s and 75.73 ms p95 in its 1,000-message batch. The earlier audit recorded 14.62 messages/s at 82.62 ms p95, and the independent acceptance run recorded 18.93 messages/s at 65.23 ms p95. The release candidate showed lower throughput and higher tail latency in the final 1,000-message batch. Clean-checkout tests and validator preparation overlapped part of that run. These single runs characterize local sequential intake with routing disabled.
+
+The benchmark used the candidate runtime immediately before the final oversized-OID rejection guard. The workload uses valid authorities throughout. Raw measurements are in `%TEMP%\FHIRForge-rc-b82b584d\performance-final.json`.
+
+## Historical audit measurement
+
 **Host** Windows, Intel Core i3-12100, four physical cores, eight logical processors and 7,877 MiB usable RAM. Python 3.12.10.
 
 **Cold application startup** 14.55 seconds from launching the Python process to the first successful HTTP readiness probe. This uses the installed environment and does not include dependency installation.
